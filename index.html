@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a14">
+<meta name="description" content="المدينة الإسلامية – Islamic City: مدينة إسلامية ثلاثية الأبعاد تتجول فيها بمنظور الشخص الأول على المتصفح.">
+<title>المدينة الإسلامية – Islamic City</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+  :root{
+    --gold:#d8b25a; --gold-2:#f3dc9b; --gold-dark:#8c6d24;
+    --green:#0e1a14; --green-2:#14261d; --green-3:#1d3a2b;
+    --cream:#f6ecd6; --dim:#a9b5ab;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0; overflow:hidden; background:#0a0f0c; color:var(--cream);
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    -webkit-user-select:none; user-select:none; overscroll-behavior:none; touch-action:none;}
+  canvas#scene{position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0;}
+  .hidden{display:none !important;}
+  .veil{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(120% 100% at 50% 0%, #16281f 0%, #0b120e 55%, #060907 100%);}
+  .panel{width:min(560px,92vw); max-height:94vh; overflow:auto; padding:26px 24px calc(26px + var(--safe-b));
+    border:1px solid rgba(216,178,90,.35); border-radius:18px;
+    background:linear-gradient(180deg, rgba(26,44,34,.96), rgba(12,20,16,.98));
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);}
+  .logo{display:block; width:104px; height:104px; margin:0 auto 10px;}
+  h1{font-size:clamp(22px,6vw,30px); margin:6px 0 2px; text-align:center; letter-spacing:.5px;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold) 60%,var(--gold-dark));
+    -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:800;}
+  .sub{text-align:center; color:var(--dim); font-size:13px; margin:0 0 18px; letter-spacing:.4px;}
+  .bar{position:relative; height:10px; border-radius:99px; background:rgba(255,255,255,.08);
+    overflow:hidden; border:1px solid rgba(216,178,90,.28);}
+  .bar>i{position:absolute; inset:0 auto 0 0; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,var(--gold-dark),var(--gold-2)); transition:width .25s ease;}
+  .bar-label{display:flex; justify-content:space-between; font-size:12px; color:var(--dim); margin:10px 2px 0;}
+  .status{margin:14px 2px 0; font-size:13px; color:var(--gold-2); min-height:20px;}
+  .tip{margin:14px 2px 0; font-size:12px; color:var(--dim); line-height:1.7;}
+  .btn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:14px 16px;
+    margin:9px 0; border-radius:12px; border:1px solid rgba(216,178,90,.45); cursor:pointer;
+    background:linear-gradient(180deg, rgba(29,58,43,.95), rgba(16,28,21,.95)); color:var(--cream);
+    font-size:16px; font-weight:700; font-family:inherit; transition:transform .12s ease, box-shadow .12s ease, border-color .12s;}
+  .btn:active{transform:scale(.98);}
+  .btn.primary{background:linear-gradient(180deg,#f3dc9b,#d8b25a 55%,#a9853a); color:#1a2416;
+    border-color:#f3dc9b; box-shadow:0 8px 22px rgba(216,178,90,.28);}
+  .btn.ghost{background:rgba(255,255,255,.04);}
+  .row{display:flex; gap:10px;}
+  .row>*{flex:1;}
+  .field{margin:14px 0 6px;}
+  .field label{display:flex; justify-content:space-between; font-size:13px; color:var(--cream); margin-bottom:8px;}
+  .field label b{color:var(--gold-2); font-weight:700;}
+  input[type=range]{width:100%; height:26px; background:transparent; -webkit-appearance:none; appearance:none;}
+  input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:99px;
+    background:linear-gradient(90deg,var(--gold-dark),rgba(255,255,255,.12));}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px; margin-top:-7px;
+    border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff6d8, var(--gold)); border:1px solid #6f5518;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px;}
+  .chip{padding:9px 14px; border-radius:99px; font-size:13px; cursor:pointer;
+    border:1px solid rgba(216,178,90,.35); background:rgba(255,255,255,.04); color:var(--cream);}
+  .chip.on{background:linear-gradient(180deg,#f3dc9b,#d8b25a); color:#1a2416; border-color:#f3dc9b; font-weight:800;}
+  .switch{display:flex; align-items:center; justify-content:space-between; padding:11px 2px;
+    border-bottom:1px solid rgba(255,255,255,.07); font-size:14px;}
+  .switch:last-child{border-bottom:0;}
+  .tg{width:52px; height:28px; border-radius:99px; background:rgba(255,255,255,.14); position:relative;
+    border:1px solid rgba(255,255,255,.12); cursor:pointer; flex:0 0 auto; transition:background .15s;}
+  .tg::after{content:""; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%;
+    background:#cdd6ce; transition:transform .16s ease, background .16s;}
+  .tg.on{background:rgba(216,178,90,.85);}
+  .tg.on::after{transform:translateX(-24px); background:#20301f;}
+  .credit{margin-top:18px; padding-top:14px; border-top:1px solid rgba(216,178,90,.22);
+    text-align:center; font-size:12.5px; color:var(--dim); line-height:1.9;}
+  .credit b{color:var(--gold-2);}
+  .wa{display:inline-flex; align-items:center; gap:8px; margin-top:8px; padding:9px 16px; border-radius:99px;
+    text-decoration:none; color:#08130b; font-weight:800; font-size:13px;
+    background:linear-gradient(180deg,#8ff0b0,#31c46a); border:1px solid #b7ffd2;}
+  /* HUD */
+  #hud{position:fixed; inset:0; z-index:5; pointer-events:none;}
+  #hud .top{position:absolute; top:calc(8px + var(--safe-t)); left:0; right:0; display:flex; justify-content:center; gap:8px;}
+  .hudchip{pointer-events:auto; padding:7px 12px; border-radius:99px; font-size:12px; color:var(--cream);
+    background:rgba(10,18,13,.62); border:1px solid rgba(216,178,90,.35); backdrop-filter:blur(6px);}
+  .hudchip b{color:var(--gold-2);}
+  #menuBtn{position:absolute; top:calc(8px + var(--safe-t)); left:10px; pointer-events:auto;
+    width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:18px;
+    background:rgba(10,18,13,.62); border:1px solid rgba(216,178,90,.35); color:var(--cream); cursor:pointer;}
+  #stickZone{position:absolute; bottom:calc(18px + var(--safe-b)); right:18px; width:150px; height:150px;
+    pointer-events:auto; touch-action:none;}
+  #stickBase{position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, rgba(20,38,29,.55), rgba(10,18,13,.30) 70%);
+    border:2px solid rgba(216,178,90,.35); box-shadow:inset 0 0 22px rgba(0,0,0,.35);}
+  #stickKnob{position:absolute; width:62px; height:62px; left:44px; top:44px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff3cf, #d8b25a 60%, #8c6d24);
+    border:1px solid #f3dc9b; box-shadow:0 6px 16px rgba(0,0,0,.45);}
+  #lookZone{position:absolute; inset:0; pointer-events:auto; touch-action:none;}
+  #actions{position:absolute; bottom:calc(22px + var(--safe-b)); left:16px; display:flex; flex-direction:column; gap:12px;
+    pointer-events:auto;}
+  .abtn{width:66px; height:66px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:800;
+    color:#10200f; background:radial-gradient(circle at 35% 30%, #f7e7b6, #d8b25a 65%, #9c7a2c);
+    border:1px solid #f3dc9b; box-shadow:0 8px 18px rgba(0,0,0,.4); cursor:pointer;}
+  .abtn.small{width:56px; height:56px; font-size:12px;}
+  .abtn:active{transform:scale(.95);}
+  .abtn.hold{background:radial-gradient(circle at 35% 30%, #cfe9d4, #4f8f62 65%, #2b5a3a); color:#08130b;}
+  #toast{position:absolute; bottom:calc(190px + var(--safe-b)); left:50%; transform:translateX(-50%);
+    padding:9px 16px; border-radius:99px; font-size:13px; background:rgba(10,18,13,.8);
+    border:1px solid rgba(216,178,90,.35); color:var(--cream); opacity:0; transition:opacity .3s;}
+  #toast.show{opacity:1;}
+  #fpsChip{position:absolute; top:calc(52px + var(--safe-t)); left:10px; font-size:11px; color:var(--dim);
+    background:rgba(10,18,13,.55); padding:4px 9px; border-radius:8px; border:1px solid rgba(255,255,255,.08);}
+  .compass{position:relative; width:min(300px,66vw); height:26px; overflow:hidden; border-radius:99px;
+    background:rgba(10,18,13,.55); border:1px solid rgba(216,178,90,.25);}
+  .compass .strip{position:absolute; top:0; height:100%; display:flex; align-items:center; white-space:nowrap;
+    font-size:11.5px; color:#cfd8cf; will-change:transform;}
+  .compass .strip span{padding:0 14px; opacity:.75;}
+  .compass .needle{position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold-dark));}
+  .note{font-size:12px; color:var(--dim); line-height:1.8;}
+  .kbd{display:inline-block; padding:1px 7px; border-radius:6px; background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.16); font-size:11.5px; margin:0 2px;}
+  .sec-title{font-size:13px; color:var(--gold-2); margin:20px 0 8px; letter-spacing:.4px; font-weight:800;}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="lookZone"></div>
+  <div class="top">
+    <div class="compass"><div class="strip" id="compassStrip"></div><div class="needle"></div></div>
+    <div class="hudchip" id="timeChip"><b>الفجر</b></div>
+  </div>
+  <div id="menuBtn" role="button" aria-label="القائمة">☰</div>
+  <div id="fpsChip" class="hidden">--</div>
+  <div id="stickZone"><div id="stickBase"></div><div id="stickKnob"></div></div>
+  <div id="actions">
+    <div class="abtn" id="btnJump" role="button">قفز</div>
+    <div class="abtn hold small" id="btnRun" role="button">جري</div>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<!-- ============ LOADING ============ -->
+<div id="loading" class="veil">
+  <div class="panel">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7e7b6"/><stop offset=".55" stop-color="#d8b25a"/><stop offset="1" stop-color="#8c6d24"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="#101d16" stroke="url(#g1)" stroke-width="2"/>
+      <path d="M60 20c-9 6-13 15-13 25 0 5 1 9 3 13h20c2-4 3-8 3-13 0-10-4-19-13-25z" fill="url(#g1)"/>
+      <path d="M34 78V58c0-9 7-16 16-16h20c9 0 16 7 16 16v20" fill="none" stroke="url(#g1)" stroke-width="3"/>
+      <rect x="24" y="78" width="72" height="6" rx="3" fill="url(#g1)"/>
+      <path d="M30 84v16M90 84v16M44 84v16M76 84v16" stroke="url(#g1)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M52 84v-8c0-4 4-7 8-7s8 3 8 7v8" fill="none" stroke="url(#g1)" stroke-width="2.5"/>
+      <path d="M22 46V26M22 26l-4 5M22 26l4 5M98 46V26M98 26l-4 5M98 26l4 5" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <h1>المدينة الإسلامية</h1>
+    <p class="sub">Islamic City — عالم ثلاثي الأبعاد مفتوح</p>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="bar-label"><span id="barPct">0%</span><span>جارٍ بناء المدينة…</span></div>
+    <div class="status" id="loadStatus">بنبدأ التحميل…</div>
+    <p class="tip" id="loadTip">أول تحميل بيجهّز المباني والخامات على تليفونك. بعد كده بتشتغل من الكاش.</p>
+  </div>
+</div>
+
+<!-- ============ START ============ -->
+<div id="start" class="veil hidden">
+  <div class="panel">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#101d16" stroke="url(#g1)" stroke-width="2"/>
+      <path d="M60 20c-9 6-13 15-13 25 0 5 1 9 3 13h20c2-4 3-8 3-13 0-10-4-19-13-25z" fill="url(#g1)"/>
+      <path d="M34 78V58c0-9 7-16 16-16h20c9 0 16 7 16 16v20" fill="none" stroke="url(#g1)" stroke-width="3"/>
+      <rect x="24" y="78" width="72" height="6" rx="3" fill="url(#g1)"/>
+      <path d="M30 84v16M90 84v16M44 84v16M76 84v16" stroke="url(#g1)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M52 84v-8c0-4 4-7 8-7s8 3 8 7v8" fill="none" stroke="url(#g1)" stroke-width="2.5"/>
+      <path d="M22 46V26M22 26l-4 5M22 26l4 5M98 46V26M98 26l-4 5M98 26l4 5" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <h1>المدينة الإسلامية</h1>
+    <p class="sub">المرحلة الأولى: المدينة نفسها — مسجد جامع، سوق، بيوت، ساحة ونافورة</p>
+    <button class="btn primary" id="btnStart">ابدأ المشي في المدينة</button>
+    <div class="row">
+      <button class="btn ghost" id="btnSettings">الإعدادات</button>
+      <button class="btn ghost" id="btnInfo">عن اللعبة</button>
+    </div>
+    <p class="tip">تحكم: عصا التحكم تحت يمين الشاشة للمشي، واسحب بإيدك على الشاشة تبص حواليك. على الكمبيوتر: <span class="kbd">W A S D</span> مشي، <span class="kbd">Shift</span> جري، <span class="kbd">Space</span> قفز، والفأرة للنظر.</p>
+    <div class="credit">
+      تصميم وتطوير <b>ادهم ياسر محمد</b> — <b>7adhm Studios</b><br>
+      <a class="wa" href="https://wa.me/201097399624" target="_blank" rel="noopener">تواصل واتساب 01097399624</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings" class="veil hidden">
+  <div class="panel">
+    <h1 style="font-size:22px">الإعدادات</h1>
+    <p class="sub">جودة الرسم والأداء</p>
+    <div class="sec-title">مستوى الجودة</div>
+    <div class="chips" id="qualityChips">
+      <div class="chip" data-q="auto">تلقائي Auto</div>
+      <div class="chip" data-q="low">منخفض</div>
+      <div class="chip" data-q="medium">متوسط</div>
+      <div class="chip" data-q="high">عالي</div>
+      <div class="chip" data-q="ultra">فائق</div>
+    </div>
+    <div class="field"><label>دقة العرض <b id="vRes">100%</b></label><input type="range" id="resRange" min="50" max="140" step="5" value="100"></div>
+    <div class="field"><label>مسافة الرؤية <b id="vView">160 م</b></label><input type="range" id="viewRange" min="60" max="300" step="10" value="160"></div>
+    <div class="field"><label>حد الإطارات <b id="vFps">60</b></label><input type="range" id="fpsRange" min="30" max="60" step="30" value="60"></div>
+    <div class="sec-title">التفاصيل</div>
+    <div class="switch"><span>الظلال</span><div class="tg on" id="tgShadow"></div></div>
+    <div class="switch"><span>مؤثرات بصرية (سحاب، مياه، غبار)</span><div class="tg on" id="tgFx"></div></div>
+    <div class="switch"><span>مراقبة الأداء تلقائيًا</span><div class="tg on" id="tgAuto"></div></div>
+    <button class="btn primary" id="btnCloseSettings">رجوع</button>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="pause" class="veil hidden">
+  <div class="panel">
+    <h1 style="font-size:22px">اللعبة متوقفة</h1>
+    <p class="sub" id="pauseInfo">—</p>
+    <button class="btn primary" id="btnResume">كمّل المشي</button>
+    <button class="btn ghost" id="btnSettings2">الإعدادات</button>
+    <button class="btn ghost" id="btnInfo2">عن اللعبة</button>
+  </div>
+</div>
+
+<!-- ============ INFO ============ -->
+<div id="info" class="veil hidden">
+  <div class="panel">
+    <h1 style="font-size:22px">المدينة الإسلامية</h1>
+    <p class="sub">المرحلة الأولى</p>
+    <p class="note">
+      مدينة إسلامية مبنية بالكامل بالكود ثلاثي الأبعاد: مسجد جامع بقبة ذهبية ومآذن، صحن وأروقة بأقواس،
+      سوق فيه دكاكين وعروض وتوابل وأقمشة، بيوت عربية بأبواب خشبية ومشربيات، شوارع وأزقة، ساحة بنافورة وبير،
+      نخيل وأشجار، وسماء بدورة ليل ونهار كاملة.
+    </p>
+    <p class="note" style="margin-top:12px">
+      الجودة بتتظبط لوحدها حسب سرعة جهازك، وتقدر تثبتها من الإعدادات. كل حاجة شغالة من غير إنترنت بعد أول تحميل.
+    </p>
+    <div class="credit">
+      تصميم وتطوير <b>ادهم ياسر محمد</b> — <b>7adhm Studios</b><br>
+      <a class="wa" href="https://wa.me/201097399624" target="_blank" rel="noopener">تواصل واتساب 01097399624</a>
+    </div>
+    <button class="btn primary" id="btnCloseInfo">رجوع</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
