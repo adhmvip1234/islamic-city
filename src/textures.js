@@ -340,7 +340,7 @@ function frondTex(size) {
   for (let x = 0; x < w; x++) {
     const t = x / w;
     const half = Math.sin(Math.min(1, t * 1.15) * Math.PI) * (h * 0.46) * (1 - t * 0.25);
-    g.fillStyle = `rgba(${58 + t * 26},${104 + t * 30},${44 + t * 14},1)`;
+    g.fillStyle = `rgba(${96 + t * 34},${150 + t * 40},${70 + t * 22},1)`;
     g.fillRect(x, mid - half, 1.2, half * 2);
   }
   // أسنان السعفة
@@ -349,15 +349,15 @@ function frondTex(size) {
     const t = i / 26;
     const x = t * w;
     const half = Math.sin(Math.min(1, t * 1.15) * Math.PI) * (h * 0.5);
-    g.fillStyle = 'rgba(0,0,0,0.85)';
+    g.fillStyle = 'rgba(0,0,0,0.55)';
     g.beginPath();
     g.moveTo(x, mid - half);
-    g.lineTo(x + w / 34, mid - half * 0.45);
+    g.lineTo(x + w / 40, mid - half * 0.62);
     g.lineTo(x, mid);
     g.closePath(); g.fill();
     g.beginPath();
     g.moveTo(x, mid + half);
-    g.lineTo(x + w / 34, mid + half * 0.45);
+    g.lineTo(x + w / 40, mid + half * 0.62);
     g.lineTo(x, mid);
     g.closePath(); g.fill();
   }
@@ -474,7 +474,7 @@ export function createAssets(renderer, quality) {
     }),
     glassDark: new THREE.MeshStandardMaterial({ color: 0x141a18, roughness: 0.25, metalness: 0.4 }),
     leaf: new THREE.MeshStandardMaterial({ color: 0x3f6b34, roughness: 0.85, metalness: 0, flatShading: true }),
-    leafPalm: new THREE.MeshStandardMaterial({ map: tex.frond, transparent: false, alphaTest: 0.45, roughness: 0.82, metalness: 0, side: THREE.DoubleSide }),
+    leafPalm: new THREE.MeshStandardMaterial({ map: tex.frond, color: 0x9fc471, transparent: false, alphaTest: 0.4, roughness: 0.8, metalness: 0, side: THREE.DoubleSide }),
     leafDark: new THREE.MeshStandardMaterial({ color: 0x2f5730, roughness: 0.88, metalness: 0, flatShading: true }),
     awningRed: new THREE.MeshStandardMaterial({ map: tex.awningRed, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }),
     awningGreen: new THREE.MeshStandardMaterial({ map: tex.awningGreen, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }),
