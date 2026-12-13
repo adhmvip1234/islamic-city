@@ -103,6 +103,20 @@
   .abtn.small{width:56px; height:56px; font-size:12px;}
   .abtn:active{transform:scale(.95);}
   .abtn.hold{background:radial-gradient(circle at 35% 30%, #cfe9d4, #4f8f62 65%, #2b5a3a); color:#08130b;}
+  #enterPrompt{position:absolute; bottom:calc(180px + var(--safe-b)); left:50%; transform:translateX(-50%);
+    pointer-events:auto; padding:12px 22px; border-radius:99px; font-size:15px; font-weight:800; color:#12200f;
+    background:linear-gradient(180deg,#f7e7b6,#d8b25a 65%,#9c7a2c); border:1px solid #f3dc9b;
+    box-shadow:0 10px 24px rgba(0,0,0,.45); cursor:pointer;}
+  #driveHud{position:absolute; inset:0; pointer-events:none;}
+  #speedo{position:absolute; bottom:calc(18px + var(--safe-b)); left:50%; transform:translateX(-50%);
+    min-width:118px; padding:8px 16px; border-radius:16px; text-align:center; color:var(--cream);
+    background:rgba(10,18,13,.66); border:1px solid rgba(216,178,90,.4); backdrop-filter:blur(6px);}
+  #speedo b{display:block; font-size:30px; line-height:1; color:var(--gold-2); font-variant-numeric:tabular-nums;}
+  #speedo span{font-size:11px; color:var(--dim);}
+  .abtn.brake{background:radial-gradient(circle at 35% 30%, #ffd0c4, #d2543f 65%, #8f2f20); color:#1a0d10; border-color:#ffb3a3;}
+  #driveHud .abtn{pointer-events:auto; position:absolute;}
+  #btnBrake{bottom:calc(96px + var(--safe-b)); left:18px;}
+  #btnExit{bottom:calc(24px + var(--safe-b)); left:18px; background:radial-gradient(circle at 35% 30%, #e6eee7, #9aa8a0 65%, #5d6a63); color:#0d1410; border-color:#dfe8e1;}
   #toast{position:absolute; bottom:calc(190px + var(--safe-b)); left:50%; transform:translateX(-50%);
     padding:9px 16px; border-radius:99px; font-size:13px; background:rgba(10,18,13,.8);
     border:1px solid rgba(216,178,90,.35); color:var(--cream); opacity:0; transition:opacity .3s;}
@@ -140,6 +154,12 @@
     <div class="abtn hold small" id="btnRun" role="button">جري</div>
   </div>
   <div id="toast"></div>
+  <div id="enterPrompt" class="hidden" role="button">اركب التوك توك</div>
+  <div id="driveHud" class="hidden">
+    <div id="speedo"><b id="speedVal">0</b><span>كم/س</span></div>
+    <div class="abtn small brake" id="btnBrake" role="button">فرامل</div>
+    <div class="abtn small" id="btnExit" role="button">نزول</div>
+  </div>
 </div>
 
 <!-- ============ LOADING ============ -->
@@ -212,6 +232,13 @@
     <div class="field"><label>مسافة الرؤية <b id="vView">160 م</b></label><input type="range" id="viewRange" min="60" max="300" step="10" value="160"></div>
     <div class="field"><label>حد الإطارات <b id="vFps">60</b></label><input type="range" id="fpsRange" min="30" max="60" step="30" value="60"></div>
     <div class="sec-title">التفاصيل</div>
+    <div class="sec-title">لون التوك توك</div>
+    <div class="chips" id="tukColors">
+      <div class="chip on" data-c="blue">أزرق</div>
+      <div class="chip" data-c="red">أحمر</div>
+      <div class="chip" data-c="yellow">أصفر</div>
+      <div class="chip" data-c="green">أخضر</div>
+    </div>
     <div class="switch"><span>الظلال</span><div class="tg on" id="tgShadow"></div></div>
     <div class="switch"><span>مؤثرات بصرية (سحاب، مياه، غبار)</span><div class="tg on" id="tgFx"></div></div>
     <div class="switch"><span>مراقبة الأداء تلقائيًا</span><div class="tg on" id="tgAuto"></div></div>
