@@ -66,15 +66,18 @@ export function buildCityWalls(b, { half = 92, height = 9, thickness = 3.2, gate
     const px = g.x, pz = g.z;
     b.add('stone', archWall(gateW, TH * 0.72, thickness + 0.6, [{ x: 0, w: gateW - 1.6, h: TH * 0.55, baseY: 0 }], { uv: 0.3 }),
       M4(px, 0, pz, g.ry));
-    // باب خشبي كبير مفتوح
-    [-1, 1].forEach((s) => {
-      const ang = s * 1.1;
+    // مصراعين خشب مفتوحين للخارج
+    [-1, 1].forEach((sgn) => {
+      const ang = sgn * 1.5;
+      const off = gateW * 0.5;
+      const dx = Math.cos(g.ry) * sgn * off;
+      const dz = -Math.sin(g.ry) * sgn * off;
       b.box('woodDark', {
-        w: gateW * 0.5, h: TH * 0.5, d: 0.35,
-        x: px + Math.sin(ang) * gateW * 0.22 + (Math.abs(g.ry) === Math.PI / 2 ? s * 0.2 : 0),
+        w: 0.35, h: TH * 0.5, d: gateW * 0.5,
+        x: px + dx + Math.cos(g.ry) * 0.9 * Math.sign(sgn),
         y: TH * 0.25,
-        z: pz - Math.cos(ang) * gateW * 0.22 * (g.ry === 0 ? 1 : -1),
-        ry: g.ry + ang * (g.ry === 0 ? 1 : -1), uv: 0.8,
+        z: pz + dz - Math.sin(g.ry) * 0.9 * Math.sign(sgn),
+        ry: g.ry + ang * 0.5, uv: 0.8,
       });
     });
     b.box('tile', { w: gateW + 1.2, h: 1.1, d: thickness + 1.0, x: px, y: TH * 0.72 + 0.55, z: pz, ry: g.ry, uv: 0.6 });
