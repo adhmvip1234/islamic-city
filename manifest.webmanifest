@@ -1,0 +1,20 @@
+{
+  "name": "المدينة الإسلامية – Islamic City",
+  "short_name": "Islamic City",
+  "description": "مدينة إسلامية ثلاثية الأبعاد تتجول فيها بمنظور الشخص الأول.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e1a14",
+  "theme_color": "#0e1a14",
+  "categories": ["games"],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
