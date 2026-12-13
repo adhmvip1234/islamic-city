@@ -196,8 +196,8 @@ export function addPalm(b, x, z, height = 8, opts = {}) {
     const pos = g.attributes.position;
     for (let v = 0; v < pos.count; v++) {
       const px = pos.getX(v);
-      const t = (px + len / 2) / len;                 // 0 عند القاعدة، 1 عند الطرف
-      const taper = Math.pow(1 - t, 0.55) * 0.95 + 0.05;
+      const t = Math.min(1, Math.max(0, (px + len / 2) / len));
+      const taper = Math.pow(Math.max(0, 1 - t), 0.55) * 0.95 + 0.05;
       pos.setZ(v, pos.getZ(v) * taper);
       pos.setY(v, pos.getY(v) * taper - t * t * droop * 2.0);
     }
