@@ -218,24 +218,24 @@ export function createSky(scene, renderer, quality) {
     if (y < -0.02) {                      // القمر بينوّر بلطف بالليل
       const moonDir = dir.clone().negate();
       sunLight.position.copy(camPosV).addScaledVector(moonDir, 70);
-      sunLight.color.setHex(0x9fb6e0);
-      sunLight.intensity = 0.28 * nightF;
+      sunLight.color.setHex(0xa8c0e8);
+      sunLight.intensity = 0.75 * nightF;
     } else {
       sunLight.position.copy(camPosV).addScaledVector(dir, 70);
     }
     sunLight.target.position.copy(camPosV);
     sunLight.target.updateMatrixWorld();
 
-    hemi.intensity = 0.09 + dayF * 0.42;
+    hemi.intensity = 0.09 + dayF * 0.42 + nightF * 0.30;
     hemi.color.copy(tmpTop).lerp(C(0xffffff), 0.25);
-    hemi.groundColor.setHex(0x8a7350).lerp(C(0x1a2030), nightF);
+    hemi.groundColor.setHex(0x8a7350).lerp(C(0x2a3550), nightF);
     amb.intensity = 0.04 + dayF * 0.06;
 
     // ضباب بلون الأفق
     fogColor.copy(tmpBot).lerp(tmpTop, 0.25);
     if (scene.fog) scene.fog.color.copy(fogColor);
 
-    renderer.toneMappingExposure = 0.82 + dayF * 0.24 + goldF * 0.10;
+    renderer.toneMappingExposure = 0.82 + dayF * 0.24 + goldF * 0.10 + nightF * 0.55;
 
     return state;
   }
