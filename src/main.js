@@ -344,6 +344,11 @@ function loop(now) {
   tod = (tod + dt / dayLength) % 1;
   const st = sky.update(tod, dt, camera.position);
 
+  // الفوانيس بتنوّر بالليل
+  if (assets && assets.mat && assets.mat.lanternGlass) {
+    assets.mat.lanternGlass.emissiveIntensity = 0.15 + st.night * 1.8;
+  }
+
   // مياه
   if (city && city.water && quality.settings.waterAnim) {
     const t = now * 0.001;
