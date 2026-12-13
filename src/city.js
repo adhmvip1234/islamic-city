@@ -5,6 +5,7 @@ import { buildMosque } from './mosque.js';
 import { buildSouq, addStall } from './souq.js';
 import { buildCityWalls, addPlazaFountain, addWell, addLamppost, addCart, addUmbrella } from './props.js';
 import { addHouse } from './houses.js';
+import { buildDesert } from './desert.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
@@ -323,11 +324,20 @@ export async function buildCity({ scene, assets, quality, onProgress }) {
   waterPlane.renderOrder = 2;
   scene.add(waterPlane);
 
+  // ---------------- 8) هضبة الجيزة ----------------
+  await progress(0.97, 'بنبني الأهرامات وأبو الهول…');
+  const desert = buildDesert({ mat, quality });
+  scene.add(desert.group);
+  groups.push(desert.group);
+  colliders.push(...desert.colliders);
+  landmarks.pyramids = desert.landmarks;
+
   await progress(1.0, 'المدينة جاهزة');
   return {
     groups,
     colliders,
     landmarks,
+    desert,
     water: waterMat,
     spawn: new THREE.Vector3(1.5, 0, 30),
     spawnYaw: 0,
