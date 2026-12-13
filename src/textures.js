@@ -469,8 +469,9 @@ export function createAssets(renderer, quality) {
     goldDull: new THREE.MeshStandardMaterial({ color: 0xb08f42, roughness: 0.45, metalness: 0.75 }),
     brass: new THREE.MeshStandardMaterial({ color: 0x8f6b2f, roughness: 0.42, metalness: 0.8 }),
     water: new THREE.MeshStandardMaterial({
-      color: 0x2c6f78, roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.86,
-      normalMap: tex.water, normalScale: new THREE.Vector2(0.55, 0.55),
+      color: 0x3d8f96, roughness: 0.14, metalness: 0.0, transparent: true, opacity: 0.82,
+      emissive: 0x0d2a2c, emissiveIntensity: 0.6,
+      normalMap: tex.water, normalScale: new THREE.Vector2(0.6, 0.6),
     }),
     glassDark: new THREE.MeshStandardMaterial({ color: 0x141a18, roughness: 0.25, metalness: 0.4 }),
     leaf: new THREE.MeshStandardMaterial({ color: 0x3f6b34, roughness: 0.85, metalness: 0, flatShading: true }),
