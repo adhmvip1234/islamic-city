@@ -5,14 +5,18 @@ import { createAssets } from './textures.js';
 import { createSky } from './sky.js';
 import { FirstPersonControls } from './controls.js';
 import { buildCity } from './city.js';
+import { VehicleSystem } from './vehicles.js';
+import { EngineAudio } from './audio.js';
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');
 
 // ---------------- الرندر ----------------
 const canvas = document.getElementById('scene');
+const CINE = params.has('cine');
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: true, powerPreference: 'high-performance', stencil: false, alpha: false,
+  preserveDrawingBuffer: SHOT || CINE,
 });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -60,6 +64,9 @@ let city = null;
 let sky = null;
 let controls = null;
 let assets = null;
+let vehicles = null;
+let audio = null;
+let brakeHeld = false;
 let ready = false;
 let started = false;
 let tod = parseFloat(params.get('tod') || '0.62');
@@ -118,6 +125,11 @@ async function boot() {
     });
   }
 
+  // مركبات وصوت
+  vehicles = new VehicleSystem({ scene, mat: assets.mat, quality, colliders: city.colliders });
+  audio = new EngineAudio();
+  window.__veh = vehicles;
+
   buildCompass();
   wireUI();
 
@@ -131,9 +143,11 @@ async function boot() {
   if (SHOT) {
     applyShotParams();
     ui.start.classList.add('hidden');
-    ui.hud.classList.add('hidden');
+    if (params.get('hud') === '1') ui.hud.classList.remove('hidden');
+    else ui.hud.classList.add('hidden');
     started = true;
     controls.enabled = true;
+    if (CINE) startCine();
   } else {
     ui.start.classList.remove('hidden');
   }
@@ -229,6 +243,24 @@ function wireUI() {
     if (on) { quality.setMode('auto'); markChips('auto'); } else { quality.auto = false; }
   });
 
+  // التوك توك
+  const prompt = el('enterPrompt');
+  if (prompt) prompt.addEventListener('click', enterTuk);
+  const exitBtn = el('btnExit');
+  if (exitBtn) exitBtn.addEventListener('click', exitTuk);
+  const brakeBtn = el('btnBrake');
+  if (brakeBtn) {
+    brakeBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); brakeHeld = true; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => brakeBtn.addEventListener(ev, () => { brakeHeld = false; }));
+  }
+  document.querySelectorAll('#tukColors .chip').forEach((ch) => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('#tukColors .chip').forEach((c) => c.classList.remove('on'));
+      ch.classList.add('on');
+      if (vehicles) vehicles.setColor(ch.dataset.c);
+    });
+  });
+
   quality.onApply(() => applyQualityToScene());
   applyQualityToScene();
   window.addEventListener('resize', onResize);
@@ -257,6 +289,28 @@ function onResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   quality.apply();
+}
+
+function enterTuk() {
+  if (!vehicles || vehicles.driving) return;
+  vehicles.enter();
+  el('driveHud').classList.remove('hidden');
+  el('enterPrompt').classList.add('hidden');
+  el('btnJump').classList.add('hidden');
+  el('btnRun').classList.add('hidden');
+  if (audio) audio.start();
+  toast('دوس العصا لفوق للبنزين، ويمين وشمال للدركسيون', 3800);
+}
+
+function exitTuk() {
+  if (!vehicles || !vehicles.driving) return;
+  const p = vehicles.exit();
+  controls.setPosition(p.x, 0, p.z);
+  controls.setLook(vehicles.veh.heading + Math.PI, 0);
+  el('driveHud').classList.add('hidden');
+  el('btnJump').classList.remove('hidden');
+  el('btnRun').classList.remove('hidden');
+  if (audio) audio.stop();
 }
 
 function openSettings() {
@@ -330,6 +384,98 @@ function createBirds() {
   }
 }
 
+
+// ---------------- وضع التصوير (فيديو) ----------------
+const CINE_PATH = [
+  { t: 0.0, x: 2.0, z: 34, yaw: 0, pitch: 0 },
+  { t: 4.0, x: 1.0, z: 20, yaw: 0, pitch: 1 },
+  { t: 6.5, x: 4.0, z: 2, yaw: -8, pitch: 2 },
+  { t: 9.0, x: 5.0, z: -18, yaw: -6, pitch: 3 },
+  { t: 11.0, x: 1.2, z: -31, yaw: 2, pitch: 2 },
+  { t: 13.0, x: 0.4, z: -39, yaw: 0, pitch: 1 },
+  { t: 15.5, x: 0.0, z: -47, yaw: 0, pitch: -2 },
+  { t: 15.7, x: 26, z: 0, yaw: -90, pitch: 0 },
+  { t: 18.6, x: 62, z: 0, yaw: -90, pitch: 1 },
+  { t: 20.4, x: 84, z: 0, yaw: -90, pitch: 4 },
+];
+let cineT = 0;
+
+function cinePose(time) {
+  const p = CINE_PATH;
+  if (time <= p[0].t) return p[0];
+  for (let i = 0; i < p.length - 1; i++) {
+    if (time >= p[i].t && time <= p[i + 1].t) {
+      const a = p[i], b = p[i + 1];
+      const k = (time - a.t) / Math.max(0.001, b.t - a.t);
+      const e = k * k * (3 - 2 * k);
+      return {
+        x: a.x + (b.x - a.x) * e,
+        z: a.z + (b.z - a.z) * e,
+        yaw: a.yaw + (b.yaw - a.yaw) * e,
+        pitch: a.pitch + (b.pitch - a.pitch) * e,
+      };
+    }
+  }
+  return p[p.length - 1];
+}
+
+const DRIVE_WP = [[12, 16], [-26, 6], [-60, 2], [-96, 0], [-140, 0], [-176, 0], [-206, -4]];
+let driveWp = 0;
+
+function startCine() {
+  const dt = 1 / 30;
+  const DRIVE = params.has('drive');
+  if (DRIVE) {
+    vehicles.enter();
+    vehicles.veh.pos.set(26, 0, 30);
+    vehicles.veh.heading = -Math.PI / 2;
+    vehicles.veh.speed = 0;
+    vehicles.tuk.position.set(26, 0, 30);
+    vehicles.tuk.rotation.y = -Math.PI / 2;
+  }
+  function driveInputs() {
+    const v = vehicles.veh;
+    const wp = DRIVE_WP[Math.min(driveWp, DRIVE_WP.length - 1)];
+    const dx = wp[0] - v.pos.x, dz = wp[1] - v.pos.z;
+    if (Math.hypot(dx, dz) < 7 && driveWp < DRIVE_WP.length - 1) driveWp++;
+    const want = Math.atan2(dx, dz);
+    const diff = ((want - v.heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    return { throttle: 1, brake: 0, steer: Math.max(-1, Math.min(1, diff * 1.7)) };
+  }
+  window.__cine = {
+    frames: 0,
+    step(n = 1) {
+      for (let i = 0; i < n; i++) {
+        cineT += dt;
+        if (DRIVE) {
+          vehicles.update(dt, driveInputs(), camera);
+        } else {
+          const q = cinePose(cineT);
+          controls.setPosition(q.x, 0, q.z);
+          controls.setLook(THREE.MathUtils.degToRad(q.yaw), THREE.MathUtils.degToRad(q.pitch));
+          controls.moving = 0.85;
+          controls.bob += dt * 9;
+          controls.update(dt);
+        }
+        tod = 0.60 + Math.min(0.06, cineT * 0.003);
+        const st = sky.update(tod, dt, camera.position);
+        if (assets && assets.mat && assets.mat.lanternGlass) assets.mat.lanternGlass.emissiveIntensity = 0.15 + st.night * 1.8;
+        renderer.render(scene, camera);
+        window.__cine.frames++;
+      }
+      return window.__cine.frames;
+    },
+    batch(n = 10) {
+      const out = [];
+      for (let i = 0; i < n; i++) { this.step(1); out.push(canvas.toDataURL('image/jpeg', 0.9)); }
+      return out;
+    },
+    grab() { return canvas.toDataURL('image/jpeg', 0.92); },
+    get kmh() { return vehicles.speedKmh; },
+    get pos() { return vehicles.veh.pos.toArray().map((n) => +n.toFixed(1)); },
+  };
+}
+
 // ---------------- الحلقة ----------------
 let last = performance.now();
 let acc = 0, frames = 0, fps = 60, hudTimer = 0, fpsTimer = 0;
@@ -339,6 +485,7 @@ function loop(now) {
   const rawDt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (!ready) return;
+  if (CINE) return;
 
   // حد الإطارات
   const maxFps = quality.maxFps || 60;
@@ -348,7 +495,23 @@ function loop(now) {
   const dt = Math.min(0.1, acc);
   acc = 0;
 
-  if (started && controls) controls.update(dt);
+  if (started && controls) {
+    if (vehicles && vehicles.driving) {
+      const throttle = Math.max(0, -controls.move.y);
+      const steer = controls.move.x;
+      vehicles.update(dt, { throttle, brake: brakeHeld ? 1 : 0, steer }, camera);
+      if (audio) audio.update(vehicles.veh.speed, throttle, dt);
+      const sv = el('speedVal');
+      if (sv) sv.textContent = String(Math.round(vehicles.speedKmh));
+    } else {
+      controls.update(dt);
+      if (vehicles) {
+        vehicles.update(dt, null, null);
+        const prompt = el('enterPrompt');
+        if (prompt) prompt.classList.toggle('hidden', !vehicles.nearTuk(controls.pos, 5.5));
+      }
+    }
+  }
 
   // دورة اليوم
   tod = (tod + dt / dayLength) % 1;
