@@ -131,7 +131,7 @@ export function createSky(scene, renderer, quality) {
 
   const hemi = new THREE.HemisphereLight(0xa9c8e8, 0x8a7350, 0.55);
   scene.add(hemi);
-  const amb = new THREE.AmbientLight(0xffffff, 0.07);
+  const amb = new THREE.AmbientLight(0xffffff, 0.13);
   scene.add(amb);
 
   const fogColor = new THREE.Color(0xcfe0e6);
@@ -155,8 +155,9 @@ export function createSky(scene, renderer, quality) {
     sunLight.castShadow = q.shadows;
     sunLight.shadow.mapSize.set(q.shadowMapSize, q.shadowMapSize);
     if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
-    scene.fog.far = q.viewDistance;
-    scene.fog.near = Math.max(20, q.viewDistance * 0.18);
+    const far = Math.max(q.viewDistance * 2.8, 640);
+    scene.fog.far = far;
+    scene.fog.near = Math.max(70, far * 0.30);
     clouds.forEach((c, i) => { c.visible = i < q.cloudCount; });
     starMat.opacity = Math.min(starMat.opacity, 1);
   }
