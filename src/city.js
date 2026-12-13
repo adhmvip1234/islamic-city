@@ -297,6 +297,18 @@ export async function buildCity({ scene, assets, quality, onProgress }) {
     });
   }
 
+  // ---------- تفاصيل في الساحة ----------
+  [[-8, 7, 0.2], [8, 7, -0.3], [-11, -6, 0.5], [11, -6, 0.1], [-4, 12, 0.9], [4, 12, 0.4]].forEach(([x, z, r], i) => {
+    for (let k = 0; k < 3; k++) {
+      bProps.plane('carpet', { w: 2.0, h: 2.8, x: x + k * 0.1, y: 0.04 + k * 0.06, z, rx: -Math.PI / 2, ry: r, uv: 0.22 });
+    }
+  });
+  [[-15, 9], [15, 9], [-15, -9], [15, -9]].forEach(([x, z]) => {
+    bProps.cyl('stone', { rt: 0.9, rb: 0.75, h: 0.5, seg: 10, x, y: 0.25, z, uv: 0.5 });
+    bProps.cyl('clay', { rt: 0.55, rb: 0.45, h: 0.55, seg: 10, x, y: 0.75, z, uv: 0.6 });
+    addPalm(bProps, x, z, 3.4, { lean: 0.15 });
+  });
+
   const propsGroup = bProps.build(mat);
   scene.add(propsGroup);
   groups.push(propsGroup);
