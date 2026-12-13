@@ -3,7 +3,7 @@ const CACHE = 'islamic-city-v1';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg',
   './src/main.js', './src/city.js', './src/mosque.js', './src/souq.js', './src/houses.js',
-  './src/props.js', './src/geom.js', './src/sky.js', './src/textures.js', './src/controls.js', './src/quality.js',
+  './src/props.js', './src/geom.js', './src/sky.js', './src/textures.js', './src/controls.js', './src/quality.js', './src/desert.js', './src/vehicles.js', './src/audio.js',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
