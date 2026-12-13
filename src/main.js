@@ -108,6 +108,16 @@ async function boot() {
   controls.setLook(city.spawnYaw, 0);
   controls.update(0.016);
 
+  // إضاءة داخل الجامع (بتشتغل حسب الجودة)
+  if ((quality.settings.lanternLights || 0) >= 1) {
+    const hallLights = [[0, 5.5, -46], [0, 5.5, -58], [-10, 4.5, -52], [10, 4.5, -52]];
+    hallLights.forEach(([x, y, z], i) => {
+      const l = new THREE.PointLight(0xffc27a, i < 2 ? 26 : 14, 26, 2);
+      l.position.set(x, y, z);
+      scene.add(l);
+    });
+  }
+
   buildCompass();
   wireUI();
 
