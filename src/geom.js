@@ -1,6 +1,6 @@
 // geom.js — أدوات بناء الأشكال: دمج المجسمات، أقواس إسلامية، قباب، مآذن، هلال
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const M4 = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) => {
   const m = new THREE.Matrix4();
