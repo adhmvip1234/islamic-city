@@ -488,6 +488,8 @@ export function createAssets(renderer, quality) {
     lanternGlass: new THREE.MeshStandardMaterial({
       color: 0xffcf7a, emissive: 0xffb347, emissiveIntensity: 0.25, roughness: 0.3, metalness: 0.1,
     }),
+    sphinxBody: new THREE.MeshStandardMaterial({ color: 0xe0cba4, roughness: 0.93, metalness: 0.02, emissive: 0x2a2318, emissiveIntensity: 0.5 }),
+    sphinxDark: new THREE.MeshStandardMaterial({ color: 0xcbb086, roughness: 0.95, metalness: 0.02, emissive: 0x241d13, emissiveIntensity: 0.5 }),
     domeGreen: new THREE.MeshStandardMaterial({ color: 0x1d6b52, roughness: 0.38, metalness: 0.22 }),
     domeInner: new THREE.MeshStandardMaterial({ color: 0xf0e2c0, roughness: 0.9, metalness: 0, side: THREE.BackSide }),
     marble: new THREE.MeshStandardMaterial({ map: tex.paving, color: 0xe6ddc9, roughness: 0.6, metalness: 0.04 }),
