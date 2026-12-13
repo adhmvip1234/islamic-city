@@ -2,8 +2,8 @@
 export const PRESETS = {
   low: {
     name: 'low', label: 'منخفض',
-    pixelRatio: 0.72, shadows: false, shadowMapSize: 512, textureSize: 256, anisotropy: 2,
-    viewDistance: 95, cloudCount: 3, treeDensity: 0.6, waterAnim: false, dust: false,
+    pixelRatio: 0.85, shadows: false, shadowMapSize: 512, textureSize: 512, anisotropy: 2,
+    viewDistance: 115, cloudCount: 3, treeDensity: 0.6, waterAnim: false, dust: false,
     envMap: false, lanternLights: 0, detailProps: 0.55, maxFps: 60, antialias: false,
   },
   medium: {
