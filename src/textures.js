@@ -489,7 +489,7 @@ export function createAssets(renderer, quality) {
     }),
     domeGreen: new THREE.MeshStandardMaterial({ color: 0x1d6b52, roughness: 0.38, metalness: 0.22 }),
     domeInner: new THREE.MeshStandardMaterial({ color: 0xf0e2c0, roughness: 0.9, metalness: 0, side: THREE.BackSide }),
-    marble: new THREE.MeshStandardMaterial({ map: tex.paving, color: 0xf2ece0, roughness: 0.55, metalness: 0.05 }),
+    marble: new THREE.MeshStandardMaterial({ map: tex.paving, color: 0xe6ddc9, roughness: 0.6, metalness: 0.04 }),
     cloud: new THREE.MeshBasicMaterial({ map: tex.cloud, transparent: true, opacity: 0.85, depthWrite: false }),
   };
 
@@ -497,4 +497,4 @@ export function createAssets(renderer, quality) {
   mat.lanternGlass.userData.glow = true;
 
   return { tex, mat, aniso };
-      }
+}
