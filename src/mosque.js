@@ -129,7 +129,7 @@ export function buildMosque(b, opts = {}) {
   // المحراب
   b.add('stone', archWall(4.6, 5.6, 0.5, [{ x: 0, w: 2.5, h: 4.2, baseY: 0.2 }], { uv: 0.5 }),
     M4(0, 0, H.z0 + 1.0));
-  b.box('glassDark', { w: 2.5, h: 4.2, d: 0.1, x: 0, y: 2.2, z: H.z0 + 0.78, uv: 0.5 });
+  b.box('tile', { w: 2.5, h: 4.2, d: 0.1, x: 0, y: 2.2, z: H.z0 + 0.78, uv: 1.2 });
   b.box('gold', { w: 2.9, h: 0.14, d: 0.16, x: 0, y: 4.5, z: H.z0 + 1.28, uv: 0.5 });
   b.box('gold', { w: 0.16, h: 4.3, d: 0.16, x: -1.35, y: 2.2, z: H.z0 + 1.28, uv: 0.5 });
   b.box('gold', { w: 0.16, h: 4.3, d: 0.16, x: 1.35, y: 2.2, z: H.z0 + 1.28, uv: 0.5 });
