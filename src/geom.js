@@ -174,6 +174,8 @@ export function addMinaret(b, x, z, height = 26, opts = {}) {
 }
 
 // نخلة: جذع مايل + سعف
+export const autoColliders = [];
+
 export function addPalm(b, x, z, height = 8, opts = {}) {
   const seg = 7;
   const lean = opts.lean ?? (Math.random() - 0.5) * 0.55;
@@ -185,6 +187,7 @@ export function addPalm(b, x, z, height = 8, opts = {}) {
   const curve = new THREE.CatmullRomCurve3(pts);
   const trunk = new THREE.TubeGeometry(curve, seg, 0.16 + height * 0.012, 6, false);
   b.add('woodDark', trunk);
+  autoColliders.push({ type: 'circle', x, z, r: 0.55 });
   // قواعد السعف
   const top = pts[pts.length - 1];
   const frondCount = 12;
@@ -212,6 +215,7 @@ export function addPalm(b, x, z, height = 8, opts = {}) {
 
 // شجرة ظليلة: جذع + كتل ورق
 export function addTree(b, x, z, height = 6, seed = 1) {
+  autoColliders.push({ type: 'circle', x, z, r: 0.5 });
   let s = seed * 9301 + 49297;
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   b.cyl('woodDark', { rt: 0.16, rb: 0.3, h: height * 0.5, seg: 6, x, y: height * 0.25, z, uv: 0.6 });
@@ -243,6 +247,7 @@ export function addTree(b, x, z, height = 6, seed = 1) {
 
 // كرسي/دكة خشب
 export function addBench(b, x, z, ry = 0) {
+  autoColliders.push({ type: 'circle', x, z, r: 0.75 });
   b.box('wood', { w: 1.9, h: 0.12, d: 0.5, x, y: 0.46, z, ry, uv: 0.8 });
   b.box('wood', { w: 1.9, h: 0.42, d: 0.12, x, y: 0.68, z, ry, uv: 0.8 });
   [-0.8, 0.8].forEach((o) => {
