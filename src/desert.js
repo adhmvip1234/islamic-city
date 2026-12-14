@@ -112,6 +112,7 @@ export function buildDesert({ mat, quality }) {
       // خيمة بدوية
       b.cyl('clothCream', { rt: 3.2, rb: 3.6, h: 1.9, seg: 8, x: x + 4, y: 0.95, z: z + 3, uv: 0.6 });
       b.add('clothCream', new THREE.ConeGeometry(3.7, 1.5, 8), M4(x + 4, 2.5, z + 3));
+      colliders.push({ type: 'circle', x: x + 4, z: z + 3, r: 3.3 });
     }
   });
 
@@ -119,6 +120,7 @@ export function buildDesert({ mat, quality }) {
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
     b.box('woodDark', { w: 0.12, h: 1.1, d: 0.12, x: -232 + Math.cos(a) * 62, y: 0.55, z: -6 + Math.sin(a) * 62, uv: 0.6 });
+    colliders.push({ type: 'circle', x: -232 + Math.cos(a) * 62, z: -6 + Math.sin(a) * 62, r: 0.35 });
   }
 
   const group = b.build(mat);
