@@ -1,5 +1,5 @@
 // sw.js — كاش أوفلاين كامل بعد أول تحميل
-const CACHE = 'islamic-city-v1';
+const CACHE = 'islamic-city-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg',
   './src/main.js', './src/city.js', './src/mosque.js', './src/souq.js', './src/houses.js',
