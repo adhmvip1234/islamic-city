@@ -1,6 +1,6 @@
 // city.js — تخطيط المدينة: شوارع، ساحة، جامع، بيوت، سوق، نخيل، سور وأبواب
 import * as THREE from 'three';
-import { Builder, M4, addPalm, addTree, addBench } from './geom.js';
+import { Builder, M4, addPalm, addTree, addBench, autoColliders } from './geom.js';
 import { buildMosque } from './mosque.js';
 import { buildSouq, addStall } from './souq.js';
 import { buildCityWalls, addPlazaFountain, addWell, addLamppost, addCart, addUmbrella } from './props.js';
@@ -229,10 +229,13 @@ export async function buildCity({ scene, assets, quality, onProgress }) {
     if (Math.abs(x) < 24) continue;
     addLamppost(bProps, x, 10.4);
     addLamppost(bProps, x, -10.4);
+    colliders.push({ type: 'circle', x, z: 10.4, r: 0.32 });
+    colliders.push({ type: 'circle', x, z: -10.4, r: 0.32 });
   }
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.39;
     addLamppost(bProps, Math.cos(a) * (plazaR + 1.6), Math.sin(a) * (plazaR + 1.6));
+    colliders.push({ type: 'circle', x: Math.cos(a) * (plazaR + 1.6), z: Math.sin(a) * (plazaR + 1.6), r: 0.32 });
   }
   // شمسيات ودكات في الساحة
   [[-13, 12, 'awningCream'], [13, 12, 'awningRed'], [-16, -13, 'awningGreen'], [16, -13, 'awningBlue']].forEach(([x, z, m]) => {
@@ -330,6 +333,8 @@ export async function buildCity({ scene, assets, quality, onProgress }) {
   scene.add(desert.group);
   groups.push(desert.group);
   colliders.push(...desert.colliders);
+  // كل شجرة/نخلة/دكة مسجّلة تلقائيًا
+  colliders.push(...autoColliders);
   landmarks.pyramids = desert.landmarks;
 
   await progress(1.0, 'المدينة جاهزة');
