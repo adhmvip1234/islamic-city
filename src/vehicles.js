@@ -293,8 +293,8 @@ export class VehicleSystem {
 
   get speedKmh() { return Math.abs(this.veh.speed) * 3.6; }
 
-  collides(x, z) {
-    const r = this.veh.radius;
+  collides(x, z, rad) {
+    const r = rad === undefined ? this.veh.radius : rad;
     for (let i = 0; i < this.colliders.length; i++) {
       const c = this.colliders[i];
       if (c.type === 'circle') {
@@ -302,6 +302,13 @@ export class VehicleSystem {
         const rr = c.r + r;
         if (dx * dx + dz * dz < rr * rr) return true;
       } else if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) return true;
+    }
+    // عربيات الشارع المتحركة
+    for (let i = 0; i < this.traffic.length; i++) {
+      const t = this.traffic[i];
+      const rr = r + (t.type === 'microbus' ? 2.0 : t.type === 'bike' ? 0.9 : 1.7);
+      const dx = x - t.x, dz = z - t.z;
+      if (dx * dx + dz * dz < rr * rr) return true;
     }
     return false;
   }
@@ -329,12 +336,18 @@ export class VehicleSystem {
       const turn = v.steer * 1.9 * Math.min(1, Math.abs(v.speed) / 5) * Math.sign(v.speed || 1);
       v.heading += turn * dt;
 
-      const nx = v.pos.x + Math.sin(v.heading) * v.speed * dt;
-      const nz = v.pos.z + Math.cos(v.heading) * v.speed * dt;
+      // حركة مقسّمة لخطوات صغيرة عشان مايعديش حيطة رقيقة أو شجرة بالسرعة
+      const dist = v.speed * dt;
+      const steps = Math.max(1, Math.ceil(Math.abs(dist) / 0.3));
+      const sdt = dt / steps;
       let blocked = false;
-      if (!this.collides(nx, v.pos.z)) v.pos.x = nx; else blocked = true;
-      if (!this.collides(v.pos.x, nz)) v.pos.z = nz; else blocked = true;
-      if (blocked) v.speed *= 0.25;
+      for (let st = 0; st < steps; st++) {
+        const nx = v.pos.x + Math.sin(v.heading) * v.speed * sdt;
+        const nz = v.pos.z + Math.cos(v.heading) * v.speed * sdt;
+        if (this.collides(nx, nz)) { blocked = true; break; }
+        v.pos.x = nx; v.pos.z = nz;
+      }
+      if (blocked) v.speed *= 0.12;
 
       // حدود العالم
       v.pos.x = Math.max(-330, Math.min(150, v.pos.x));
